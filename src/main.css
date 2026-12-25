@@ -1,0 +1,758 @@
+@font-face {
+  font-family: Flight;
+  font-weight: 800;
+  font-style: italic;
+  src: url(../public/fonts/flight.woff2) format('woff2');
+  font-display: swap
+}
+
+@font-face {
+  font-family: Deck;
+  font-weight: 200 800;
+  src: url(../public/fonts/deck.woff2) format('woff2');
+  font-display: swap
+}
+
+* {
+  box-sizing: border-box
+}
+
+:root {
+  color-scheme: dark;
+  font: 600 16px/1.5 Deck, system-ui, sans-serif;
+  color: #fffbee;
+  background: #093550;
+  --edge: clamp(22px, 6.6vw, 124px);
+  --sun: #ffda70;
+  --sea: #093550;
+  --foam: #80ffea
+}
+
+[hidden] {
+  display: none !important
+}
+
+body, h1, h2, p {
+  margin: 0
+}
+
+body {
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none
+}
+
+@supports (height:100dvh) {
+  #stage {
+    height: 100dvh
+  }
+}
+
+#sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3
+}
+
+#stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(6, 39, 68, .93), rgba(8, 50, 78, .75) 28%, rgba(9, 53, 80, .11) 63%, transparent 80%), linear-gradient(to top, #052b4a75, transparent 30%)
+}
+
+[data-view=play] #stage:before {
+  background: linear-gradient(to bottom, #042846ad, transparent 19%, transparent 84%, #04284699)
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform .16s ease, background-color .2s ease
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 6px
+}
+
+button:active {
+  transform: translateY(3px)
+}
+
+button svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+header {
+  position: absolute;
+  top: clamp(16px, 4.2dvh, 48px);
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between
+}
+
+.brand, .tools, .controls, .startrow {
+  display: flex;
+  gap: 12px;
+  align-items: center
+}
+
+.brand {
+  font-size: clamp(15px, 1.4vw, 23px);
+  letter-spacing: -.05em
+}
+
+.brand img {
+  width: clamp(33px, 3.8vw, 60px);
+  height: auto
+}
+
+.circle {
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  color: #fff;
+  background: #073958a8;
+  border: 1px solid #fff9;
+  font-weight: 800;
+  font-size: 21px
+}
+
+.circle:hover {
+  background: #0b3651
+}
+
+.poster {
+  position: absolute;
+  top: 51%;
+  transform: translateY(-46%);
+  left: var(--edge);
+  text-shadow: 0 2px 18px #09355025
+}
+
+h1, h2, .scoreline, #clock {
+  font-family: Flight, Impact, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  line-height: .85;
+  text-transform: uppercase;
+  letter-spacing: -.025em
+}
+
+h1 {
+  font-size: min(10.3vw, 15dvh);
+  margin-left: -.03em;
+  line-height: .742
+}
+
+h1 span {
+  display: inline-block;
+  font-size: 1.69em;
+  line-height: .84;
+  color: var(--sun)
+}
+
+.intro, #impact {
+  font-size: clamp(17px, min(2vw, 3.1dvh), 32px);
+  line-height: 1.33;
+  letter-spacing: -.04em;
+  margin: 4dvh 0
+}
+
+.launch {
+  background: var(--sun);
+  color: #082e4e;
+  letter-spacing: -.035em;
+  font-weight: 800;
+  font-size: clamp(18px, 1.52vw, 26px);
+  border-radius: 14px;
+  padding: .83em 1.45em;
+  box-shadow: 0 5px 0 #e89736, 0 11px 22px #05264126;
+  gap: 2.1em
+}
+
+.launch:hover {
+  background: #ffe9a1;
+  transform: translateY(-2px)
+}
+
+.launch:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e89736
+}
+
+.launch svg {
+  width: 1.55em;
+  stroke-width: 3
+}
+
+.duration {
+  font-size: clamp(13px, 1.16vw, 19px);
+  font-weight: 700;
+  line-height: 1.35;
+  margin-left: .75em
+}
+
+.controls {
+  margin-top: 3.3dvh;
+  font-size: clamp(12px, 1.12vw, 18px)
+}
+
+kbd {
+  font: inherit;
+  font-size: .93em;
+  border: 1px solid #cfecf5ac;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  line-height: 1.6;
+  padding: 0 .55em
+}
+
+#handoff {
+  position: absolute;
+  bottom: 6dvh;
+  right: var(--edge);
+  display: grid;
+  text-align: right;
+  font-size: clamp(14px, 1.2vw, 20px);
+  color: #fff;
+  filter: drop-shadow(0 1px 5px #003052)
+}
+
+#handoff strong {
+  font-size: 1.3em;
+  letter-spacing: -.045em
+}
+
+#handoff span {
+  color: #bcfff0
+}
+
+#hud {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 3.5dvh;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding-right: 116px;
+  pointer-events: none;
+  text-shadow: 0 2px 4px #062e4c33
+}
+
+.scoreline, #clock {
+  font-size: clamp(38px, 6.2dvh, 74px);
+  min-width: 2em
+}
+
+.scoreline small {
+  margin-left: 7px;
+  font: 700 .36em Deck
+}
+
+#progress, #receipts {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+#progress {
+  flex: 1
+}
+
+#progress i, #receipts i {
+  height: clamp(12px, 2.1dvh, 22px);
+  transform: skewX(-11deg);
+  border: 1px solid #e8f7ff88;
+  border-radius: 3px;
+  flex: 1;
+  background: #0d395985
+}
+
+#progress .ring, #receipts .ring, .sheet .ring {
+  background: var(--sun)
+}
+
+#progress .lift, #receipts .lift, .sheet .lift {
+  background: repeating-linear-gradient(45deg, #165d78 0 3px, var(--foam) 3px 7px)
+}
+
+#progress .miss, #receipts .miss, .sheet .miss {
+  background: #294461;
+  border-color: #a6d8ed
+}
+
+#progress .incoming {
+  border: 2px dashed var(--foam)
+}
+
+[data-view=play] header {
+  left: auto;
+  right: 4%;
+  top: 3.5dvh;
+  z-index: 2
+}
+
+[data-view=play] .brand, [data-view=play] #help {
+  display: none
+}
+
+#tip {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(12px, 1.1vw, 19px);
+  padding: .52em 1.2em;
+  background: #082d4ecc;
+  border-radius: 32px;
+  pointer-events: none
+}
+
+#landed {
+  width: min(52vw, 730px)
+}
+
+#roundLabel {
+  color: var(--foam);
+  font-weight: 800;
+  font-size: clamp(14px, 1.55vw, 24px)
+}
+
+#points {
+  font-size: min(9vw, 13.3dvh);
+  margin: 2dvh 0;
+  color: var(--sun)
+}
+
+#receipts {
+  max-width: 90%;
+  margin-top: 3dvh
+}
+
+#impact {
+  max-width: 24em;
+  margin: 3dvh 0
+}
+
+#handover, #record {
+  font-size: clamp(14px, 1.4vw, 22px);
+  max-width: 31em;
+  letter-spacing: -.02em;
+  margin: 2.5dvh 0
+}
+
+#record {
+  font-size: clamp(12px, 1vw, 17px)
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #00243eca;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 1rem
+}
+
+.sheet > div {
+  background: #0d4163;
+  padding: clamp(20px, 4vw, 48px);
+  width: min(95vw, 545px);
+  border-radius: 24px;
+  border: 1px solid #c1e3ff42
+}
+
+.sheet h2 {
+  color: var(--sun);
+  font-size: clamp(32px, 3.5vw, 53px);
+  margin-bottom: 20px;
+  line-height: 1
+}
+
+.sheet p, .sheet li {
+  font-size: clamp(14px, 1.18vw, 17px)
+}
+
+.sheet ul {
+  display: grid;
+  gap: 1em;
+  padding: 0;
+  list-style: none;
+  margin: 1.5em 0
+}
+
+.sheet li {
+  display: flex;
+  gap: 1em;
+  align-items: flex-start;
+  color: #dfedff
+}
+
+.sheet i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 1px solid #c2e0ed
+}
+
+.sheet b {
+  display: block;
+  color: white
+}
+
+.sr {
+  position: absolute;
+  clip-path: inset(100%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden
+}
+
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --edge: 6.5vw
+  }
+
+  header {
+    top: max(env(safe-area-inset-top), 18px)
+  }
+
+  #stage:before {
+    background: linear-gradient(153deg, #0c395bec 4%, #09355077 29%, transparent 54%), linear-gradient(0deg, #082b48ee 13%, #0a3f60e6 24%, transparent 47%)
+  }
+
+  .poster {
+    top: 0;
+    bottom: 0;
+    transform: none;
+    right: var(--edge);
+    pointer-events: none
+  }
+
+  .poster button {
+    pointer-events: all
+  }
+
+  h1 {
+    position: absolute;
+    top: 13%;
+    font-size: min(18vw, 10.3dvh)
+  }
+
+  .intro {
+    position: absolute;
+    bottom: 19.2%;
+    margin: 0;
+    font-size: min(5.4vw, 3dvh)
+  }
+
+  .startrow {
+    position: absolute;
+    bottom: 9%
+  }
+
+  .controls {
+    position: absolute;
+    bottom: 2.6%;
+    gap: 6px;
+    font-size: min(3.2vw, 1.8dvh)
+  }
+
+  .launch {
+    padding: .69em 1.22em;
+    font-size: min(4.5vw, 2.6dvh)
+  }
+
+  .duration {
+    font-size: min(3.6vw, 2dvh)
+  }
+
+  #handoff {
+    bottom: auto;
+    top: 40%;
+    font-size: min(3.4vw, 2dvh)
+  }
+
+  #handoff strong {
+    font-size: 1.08em
+  }
+
+  #hud {
+    padding-right: 98px;
+    gap: 2vw;
+    flex-wrap: wrap;
+    top: 3%
+  }
+
+  #progress {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    gap: 3px
+  }
+
+  #progress i {
+    height: 9px
+  }
+
+  .scoreline, #clock {
+    font-size: 39px
+  }
+
+  #clock {
+    margin-left: auto;
+    text-align: right;
+    min-width: auto
+  }
+
+  .circle {
+    width: 40px;
+    height: 40px
+  }
+
+  .tools {
+    gap: 7px
+  }
+
+  #landed {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: auto
+  }
+
+  [data-view=landed] #stage:before {
+    background: linear-gradient(90deg, #042b4cf7, #083d5dbb)
+  }
+
+  #points {
+    font-size: 16vw
+  }
+
+  #receipts {
+    width: 100%;
+    gap: 3px
+  }
+
+  #impact {
+    font-size: clamp(18px, 5.4vw, 30px)
+  }
+
+  #record, #handover {
+    font-size: clamp(13px, 4vw, 17px)
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  header {
+    top: 3.5dvh
+  }
+
+  .circle {
+    width: 34px;
+    height: 34px;
+    font-size: 16px
+  }
+
+  .brand img {
+    width: 29px
+  }
+
+  h1 {
+    font-size: 14dvh
+  }
+
+  .intro {
+    font-size: 4dvh;
+    margin: 3dvh 0
+  }
+
+  .launch {
+    font-size: 4dvh;
+    padding: .64em 1.2em;
+    border-radius: 9px
+  }
+
+  .duration, .controls {
+    font-size: 3.05dvh
+  }
+
+  #landed {
+    width: 57vw
+  }
+
+  #impact {
+    font-size: 4.5dvh
+  }
+
+  #points {
+    font-size: 12dvh
+  }
+
+  #record, #handover {
+    font-size: 3.5dvh
+  }
+
+  #record {
+    margin-bottom: 0
+  }
+
+  #hud {
+    padding-right: 90px
+  }
+
+  #handoff {
+    font-size: 12px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important
+  }
+}
+
+#message, #review, #done {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  padding: 8px 0
+}
+
+#message {
+  font-size: 1.28em;
+  justify-content: end;
+  letter-spacing: -.03em
+}
+
+#review {
+  color: var(--foam);
+  font-size: clamp(14px, 1.3vw, 20px)
+}
+
+#replay > div {
+  width: min(95vw, 680px)
+}
+
+#replay small {
+  display: block;
+  color: var(--foam);
+  font-weight: 800;
+  margin-bottom: 12px
+}
+
+#film {
+  width: 100%;
+  border-radius: 16px;
+  background: #95e0df
+}
+
+#clipCaption {
+  margin: .75rem 0 1.25rem;
+  min-height: 3em
+}
+
+#done {
+  padding: 10px 24px
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #handoff {
+    color: var(--sea);
+    filter: none;
+    top: 31%
+  }
+
+  #handoff span {
+    color: inherit
+  }
+
+  #message {
+    font-size: 1.14em
+  }
+
+  #handoff span, #message {
+    background: #fffae39c;
+    padding: 6px 12px;
+    border-radius: 8px
+  }
+
+  #handoff span {
+    display: none
+  }
+
+  #message {
+    text-decoration: none
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #replay > div {
+    width: 93vw;
+    display: grid;
+    grid-template-columns:1fr 1fr;
+    gap: 8px 18px
+  }
+
+  #replay > div > * {
+    grid-column: 2
+  }
+
+  #replay #film {
+    grid-column: 1;
+    grid-row: 1/5;
+    align-self: center
+  }
+
+  #replay small, #replay h2, #clipCaption {
+    margin: 0
+  }
+
+  #replay h2 {
+    font-size: 28px
+  }
+
+  #review {
+    font-size: 3.6dvh;
+    padding: 3px 0
+  }
+}

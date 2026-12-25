@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+test-results/
+.idea/*
+!.idea/runConfigurations/
+!.idea/inspectionProfiles/
+*.log
+.env*
+!/.idea/modules.xml
+!/.idea/pass-the-sky.iml

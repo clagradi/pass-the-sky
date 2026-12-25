@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#093550">
+  <title>Pass the Sky — One-button relay</title>
+  <link rel="icon" href="./public/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./public/fonts/flight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/main.css">
+</head>
+<body data-view="deck">
+<main id="stage" aria-label="Pass the Sky flying game">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand"><img src="./public/mark.svg" alt="" width="44" height="44"><b id="brandName">Relay arcade</b>
+    </div>
+    <div class="tools">
+      <button id="pause" class="circle" aria-label="Pause flight" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4"/>
+        </svg>
+      </button>
+      <button id="sound" class="circle" aria-label="Turn sound on" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path id="waves" d="M16 9l6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <button id="help" class="circle" aria-label="How to play">?</button>
+    </div>
+  </header>
+  <section id="deck" class="poster">
+    <h1>Pass the<br><span>Sky</span></h1>
+    <p class="intro">Fly through the rings.<br>Every miss helps the next pilot.</p>
+    <div class="startrow">
+      <button id="start" class="launch">Take off
+        <svg viewBox="0 0 36 22">
+          <path d="M2 11h30M22 2l10 9-10 9"/>
+        </svg>
+      </button>
+      <span class="duration">24 seconds<br>12 rings</span></div>
+    <div class="controls"><kbd>Space</kbd> <span>or touch. Hold to climb, release to dive.</span></div>
+  </section>
+  <div id="handoff"><span id="badge">First flight</span>
+    <button id="message">See a pass ↗</button>
+  </div>
+  <section id="hud" hidden aria-label="Flight instruments">
+    <div class="scoreline"><span id="score">0</span><small>pts</small></div>
+    <div id="progress" aria-hidden="true"></div>
+    <span id="clock">24s</span>
+  </section>
+  <div id="tip" hidden>Hold to climb &nbsp; / &nbsp; Release to dive</div>
+  <section id="landed" class="poster" hidden>
+    <p id="roundLabel">Flight log</p>
+    <h2 id="points">0 points</h2>
+    <p id="impact"></p>
+    <div id="receipts" aria-hidden="true"></div>
+    <button id="review">Watch the pass ↗</button>
+    <p id="handover"></p>
+    <button class="launch" id="next">Next pilot
+      <svg viewBox="0 0 36 22">
+        <path d="M2 11h30M22 2l10 9-10 9"/>
+      </svg>
+    </button>
+    <p id="record"></p>
+  </section>
+  <section id="brief" hidden class="sheet" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <div><h2 id="briefTitle">One button. Two pilots.</h2>
+      <p>Hold Space or press the sky to climb. Let go to dive. Fly the white nose through each ring. There’s no
+        crashing.</p>
+      <ul>
+        <li><i class="ring"></i><span><b>Gold ring · 100 points</b>Cross the opening yourself.</span></li>
+        <li><i class="lift"></i><span><b>Striped wing · 60 points</b>The last pilot missed on this side. Fly through the extra opening to catch their assist.</span>
+        </li>
+        <li><i class="miss"></i><span><b>Outside both · pass it on</b>A miss widens this ring for the next pilot only, on the side you missed.</span>
+        </li>
+      </ul>
+      <button id="back" class="launch">Back to the runway</button>
+    </div>
+  </section>
+  <section id="replay" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="replayTitle">
+    <div>
+      <small id="clipKicker"></small>
+      <h2 id="replayTitle">One miss. One assist.</h2>
+      <canvas id="film" width="1000" height="420" aria-hidden="true"></canvas>
+      <p id="clipCaption" aria-live="polite"></p>
+      <div class="startrow">
+        <button id="showB" class="launch">Next pilot →</button>
+        <button id="done">Close</button>
+      </div>
+    </div>
+  </section>
+  <p id="announcer" class="sr" aria-live="polite"></p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
