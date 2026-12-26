@@ -32,7 +32,7 @@
   </header>
   <section id="deck" class="poster">
     <h1>Pass the<br><span>Sky</span></h1>
-    <p class="intro">Fly through the rings.<br>Every miss helps the next pilot.</p>
+    <p class="intro" id="invitation">Fly through the rings.<br>Every miss helps the next pilot.</p>
     <div class="startrow">
       <button id="start" class="launch">Take off
         <svg viewBox="0 0 36 22">
@@ -58,12 +58,49 @@
     <div id="receipts" aria-hidden="true"></div>
     <button id="review">Watch the pass ↗</button>
     <p id="handover"></p>
-    <button class="launch" id="next">Next pilot
-      <svg viewBox="0 0 36 22">
-        <path d="M2 11h30M22 2l10 9-10 9"/>
-      </svg>
-    </button>
+    <div id="landActions">
+      <button class="launch" id="next">Next pilot
+        <svg viewBox="0 0 36 22">
+          <path d="M2 11h30M22 2l10 9-10 9"/>
+        </svg>
+      </button>
+      <button id="sendWings" hidden aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 2 11l8 3 3 8zM21 3 10 14"/></svg>
+        Share wings
+      </button>
+    </div>
     <p id="record"></p>
+  </section>
+  <button id="boardingStub" hidden aria-haspopup="dialog">
+    <span><b>Take the wings</b> <span>Scan to fly your own relay</span></span>
+    <small class="sr">Show a larger QR code and a link</small>
+    <canvas id="shortQR" aria-hidden="true"></canvas>
+  </button>
+  <section id="ticket" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ticketTitle" aria-describedby="ticketDetails">
+    <div>
+      <div class="paper">
+        <div class="ticketBody">
+          <div class="airline">
+            <svg viewBox="0 0 36 24" aria-hidden="true"><path fill="#ed5529" d="M0 5 35 1 11 22 9 13Z"/><path fill="#ffd266" d="M10 13 35 1 14 15 11 22Z"/><path fill="#073953" d="M14 15 35 1 28 23Z"/></svg>
+            Pass the Sky
+          </div>
+          <h2 id="ticketTitle"></h2>
+          <p id="ticketDetails">Scan or copy the link. Each friend starts a separate relay with the wings you left.</p>
+          <canvas id="flightPath" width="720" height="160" role="img"></canvas>
+        </div>
+        <div class="ticketEnd">
+          <canvas id="bigQR" aria-label="Scan to open the game with these wings" role="img"></canvas>
+          <small id="ticketCode"></small>
+        </div>
+      </div>
+      <div class="startrow">
+        <button id="copyPass" class="launch">Copy link</button>
+        <button id="closePass">Back to score</button>
+      </div>
+      <p id="copyNote" aria-live="polite"></p>
+      <input id="passLink" readonly hidden aria-label="Copy this game link" spellcheck="false">
+      <p class="station-idle" hidden>Runway in <span></span>. Tap here or press Shift to stay.</p>
+    </div>
   </section>
   <section id="brief" hidden class="sheet" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
     <div><h2 id="briefTitle">One button. Two pilots.</h2>
