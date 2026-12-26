@@ -5,8 +5,11 @@ import {scene} from './scene.js';
 const element = id => document.getElementById(id);
 const draw = scene(element('sky'));
 const storeKey = 'pass-the-sky.v1';
-let crew = readCrew(), persistent = true;
-try {
+// A shared booth has no accounts. Reloading starts a new group without touching personal scores.
+const booth = document.body.hasAttribute('data-booth') || new URLSearchParams(location.search).get('booth') === '1';
+if (booth) element('brandName').textContent = 'Booth relay';
+let crew = readCrew(), persistent = !booth;
+if (persistent) try {
   crew = readCrew(localStorage.getItem(storeKey));
 } catch {
   persistent = false;
@@ -85,7 +88,7 @@ const countText = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
 function checkDeck() {
   element('badge').textContent = crew.rounds ? 'Pilot ' + (crew.rounds + 1) + ' · ' + countText(crew.saves, 'assist') + ' so far' : 'First flight';
   element('message').textContent = wings() ? countText(wings(), 'wing') + '  ·  See a pass ↗' : 'See a pass ↗';
-  if (!persistent) element('badge').textContent += ' · this tab only';
+  if (!persistent && !booth) element('badge').textContent += ' · this tab only';
 }
 
 function marks(id, marks, incoming) {
@@ -99,7 +102,7 @@ function marks(id, marks, incoming) {
 function takeOff() {
   if (run || !element('brief').hidden || !element('replay').hidden) return;
   lastFlight = null;
-  clearTimeout(reminder);
+  cancelReturn();
   space = false;
   ptr = null;
   paused = false;
@@ -126,10 +129,10 @@ function land() {
   }
   element('roundLabel').textContent = 'Pilot ' + crew.rounds + '  /  ' + run.marks.filter(m => m.kind === 'ring').length + ' of 12 direct hits';
   element('points').textContent = run.score + ' points';
-  element('impact').textContent = run.saves ? run.solo + ' solo + ' + (run.score - run.solo) + ' from pilot ' + (crew.rounds - 1) + '. Same flight, replayed without their wings.' : run.score === 1200 ? 'A perfect solo flight. Every ring, dead on.' : run.incoming.some(Boolean) ? 'All your points came from direct hits.' : 'You set the course for the next pilot.';
+  element('impact').textContent = run.saves ? run.solo + ' solo + ' + (run.score - run.solo) + ' from pilot ' + (crew.rounds - 1) + '. Same flight, replayed without their wings.' : run.score === 1200 ? 'A perfect solo flight. Every ring, dead on.' : run.score === 0 ? 'Try aiming the white nose through the gold ring.' : run.incoming.some(Boolean) ? 'All your points came from direct hits.' : 'You set the course for the next pilot.';
   marks('receipts', run.marks, []);
   element('handover').textContent = wings() ? 'You left ' + countText(wings(), 'striped wing') + ' where you missed. Pass the controls to someone else.' : 'Clean sweep. The next pilot flies without extra wings.';
-  element('record').textContent = 'Station best ' + crew.best + '   /   ' + countText(crew.rounds, 'flight') + '   /   ' + countText(crew.saves, 'assist') + (persistent ? '' : '  ·  this tab only');
+  element('record').textContent = 'Station best ' + crew.best + '   /   ' + countText(crew.rounds, 'flight') + '   /   ' + countText(crew.saves, 'assist') + (persistent || booth ? '' : '  ·  this tab only');
   element('announcer').textContent = element('points').textContent + '. ' + element('impact').textContent + ' ' + element('handover').textContent;
   lastFlight = run.saves ? run : null;
   element('review').hidden = !lastFlight;
@@ -137,14 +140,54 @@ function land() {
   space = false;
   ptr = null;
   setView('landed');
-  // Return an abandoned booth to attract mode without clearing its handoff.
-  reminder = setTimeout(() => {
-    if (view === 'landed' && element('brief').hidden && element('replay').hidden) {
-      lastFlight = null;
-      checkDeck();
-      setView('deck');
-    }
-  }, 45000);
+  scheduleReturn();
+}
+
+function cancelReturn() {
+  clearTimeout(reminder);
+  reminder = 0;
+}
+
+function returnToRunway() {
+  cancelReturn();
+  // A paused pilot never landed. Drop the unfinished flight without spending anyone's wings.
+  if (!element('replay').hidden) clips.stop();
+  element('brief').hidden = element('replay').hidden = true;
+  for (const item of element('stage').children) item.inert = false;
+  document.activeElement?.blur();
+  focusFrom = lastFlight = run = ptr = null;
+  space = startHeld = paused = false;
+  checkDeck();
+  setView('deck');
+  element('announcer').textContent = 'Back on the runway. Press Space to fly.';
+}
+
+function scheduleReturn() {
+  cancelReturn();
+  const sheet = !element('brief').hidden ? element('brief') : !element('replay').hidden ? element('replay') : null;
+  if (!sheet) {
+    if (view === 'landed') reminder = setTimeout(returnToRunway, 45000);
+    return;
+  }
+  // Ordinary visitors can leave a guide or replay open indefinitely.
+  if (!booth) return;
+  const notice = sheet.querySelector('.station-idle');
+  const end = Date.now() + 45000;
+  notice.hidden = false;
+  function countdown() {
+    const seconds = Math.ceil((end - Date.now()) / 1000);
+    if (seconds <= 0) return returnToRunway();
+    notice.querySelector('span').textContent = seconds + 's';
+    reminder = setTimeout(countdown, 1000);
+  }
+  countdown();
+}
+
+// Deliberate input renews reading time. Pointer drift and held-key repeats do not.
+for (const type of ['pointerdown', 'keydown', 'wheel']) {
+  window.addEventListener(type, e => {
+    if (reminder && !e.repeat) scheduleReturn();
+  }, {capture: true, passive: true});
 }
 
 function showClip(source) {
@@ -152,6 +195,7 @@ function showClip(source) {
   element('replay').hidden = false;
   for (const item of element('stage').children) if (item !== element('replay')) item.inert = true;
   clips.start(source);
+  scheduleReturn();
   element('showB').focus();
 }
 
@@ -160,6 +204,7 @@ function closeClip() {
   element('replay').hidden = true;
   for (const item of element('stage').children) item.inert = false;
   focusFrom?.focus();
+  scheduleReturn();
 }
 
 element('message').onclick = () => showClip(null);
@@ -177,6 +222,7 @@ function openGuide() {
   element('back').textContent = run ? 'Resume flight' : view === 'deck' ? 'Back to the runway' : 'Back to the flight log';
   element('brief').hidden = false;
   for (const item of element('stage').children) if (item !== element('brief')) item.inert = true;
+  scheduleReturn();
   element('back').focus();
 }
 
@@ -187,6 +233,7 @@ function resume() {
   now = performance.now();
   if (run) engine(true);
   else focusFrom?.focus();
+  scheduleReturn();
 }
 
 element('start').onclick = element('next').onclick = takeOff;

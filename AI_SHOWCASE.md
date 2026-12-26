@@ -39,3 +39,13 @@ The browser integrates position at 120 Hz. Incoming wings change scoring alone. 
 The course tool selected an illustrative pair with a save at the first ring. The first pilot scores 600. The next hits five rings and catches two wings, at rings 1 and 9, for 620. Removing the wings gives 500. The browser test drives Space on the actual page, verifies these results, opens the replay and tests the UI at a narrow width. A separate mobile-browser check reloads offline and takes off using touch. The same input sequence is used in the demonstration video, with an external caption and control display. There are no live players in the benchmark.
 
 The game has no AI calls during play. The creative work was deciding what a miss should mean and building the playable counterexample. An unpredictable inference step during a flight would make that comparison harder to trust.
+
+## What happened when somebody walked away?
+
+A score screen had a 45-second timeout. If a visitor opened the replay, that timer fired under the dialog and never started again. In the first browser check the score was still there 100 seconds after closing the replay. A second failure was visible in portrait. The same CSS rule that anchored the takeoff control on the poster also put the replay buttons outside their dialog.
+
+The [Booth check configuration](.idea/runConfigurations/Booth_check.xml) runs a [repeatable exercise](tests/booth.mjs) in Chromium and WebKit. Open a replay, wait, dismiss the guide, abandon a paused flight and fly the next pilot's exact inputs. The previous pilot still contributes 120 points. Ordinary play keeps indefinite reading time. Booth mode gives the station back without counting an interrupted flight.
+
+An IntelliJ offline inspection of the 1.1 source in a fresh directory flagged 21 exported symbols and properties as unused. They included the plane renderer, the replay controls and the function that records a landing. Following those imports and running the browser checks made it clear why deleting the flagged code would break the game.
+
+The most useful proof for the person running a booth turned out to need no inspection tools or input tape. Click twice on a [fresh offline copy](docs/booth.md), one flight at a time. Both planes dive. The second earns 180 points.

@@ -1,6 +1,6 @@
 # Pass the Sky
 
-[Play the arcade](https://clagradi.github.io/pass-the-sky/) · [How the handoff was tuned](AI_SHOWCASE.md) · [MIT](LICENSE)
+[Play the arcade](https://clagradi.github.io/pass-the-sky/) · [Booth mode](https://clagradi.github.io/pass-the-sky/?booth=1) · [Offline kit](https://github.com/clagradi/pass-the-sky/releases/tag/v1.1.0) · [How the handoff was tuned](AI_SHOWCASE.md) · [MIT](LICENSE)
 
 One screen. One button. Twenty-four seconds. Each time you miss a ring, the next person in line gets a wider opening on that side. At the finish line they can take your wing away, watch the same input sequence again and see exactly how much you helped.
 
@@ -18,7 +18,13 @@ One screen. One button. Twenty-four seconds. Each time you miss a ring, the next
 
 ## At a booth
 
-Use one tab on a shared device. Let a new group start in a fresh browser profile. Open the hosted build online once, then reload to check the cache before unplugging the connection. In a normal browser the game only saves the best score, counts of flights and assists, and 12 direction values in local storage. It collects no player names, microphone data or accounts. There is no tracking code. Hosting infrastructure can log page requests.
+[Download the game](https://github.com/clagradi/pass-the-sky/releases/download/v1.1.0/Pass-the-Sky.html) and [print the sign and crew sheet](https://github.com/clagradi/pass-the-sky/releases/download/v1.1.0/Pass-the-Sky-Counter.pdf). Open the HTML file on a laptop. Even the first flight needs no connection. Keep one tab open and pass the controls down the line. The sign's QR code starts a separate game on a visitor's device.
+
+**Check the station with two clicks.** On a fresh booth, click **Take off** without touching the controls again. The plane misses low on every ring and scores zero. Click **Next pilot** and do the same. Wings at 4, 8 and 12 now catch the same path for 180 points. **Watch the pass** shows the first catch. Reload the booth to clear the two test flights.
+
+The file and the hosted **Booth mode** keep totals just in memory. An unattended replay, guide or paused flight returns to the runway after 45 seconds. Tap or press Shift to keep reading. A paused flight never spends a wing or adds an unfinished result. [How to check the build](docs/booth.md).
+
+The regular arcade saves the best score, counts of flights and assists, and 12 direction values in local storage when available. It keeps an open guide or paused flight until the player returns. The hosted build can cache its assets for offline use after a connected visit. Neither mode collects player names, microphone data or accounts. There is no tracking code. Hosting infrastructure can log page requests.
 
 The log returns to the runway after 45 seconds. Backgrounding or losing focus pauses the flight. The question mark shows the scoring guide. Escape pauses or resumes. Sound is optional and made from a local noise buffer and short synthesized effects. The game recognizes reduced motion for decorative motion, with the moving course still integral to play. A visual timing game is not independently playable without sight. No event attendance figures or visitor study are claimed.
 
@@ -36,9 +42,10 @@ The development server serves the source files without the service worker. Stop 
 
 ```sh
 npm test
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:browser
 npm run test:offline
+npm run test:booth
 npm run build
 ```
 
