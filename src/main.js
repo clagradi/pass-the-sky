@@ -1,18 +1,32 @@
 import {HZ, ROUND, GATES, flight, finish, readCrew, advance} from './flight.js';
 import {clipViewer} from './clip.js';
 import {scene} from './scene.js';
+import {readTicket} from './boarding.js';
+import {boardingPass} from './ticket.js';
 
 const element = id => document.getElementById(id);
 const draw = scene(element('sky'));
 const storeKey = 'pass-the-sky.v1';
 // A shared booth has no accounts. Reloading starts a new group without touching personal scores.
 const booth = document.body.hasAttribute('data-booth') || new URLSearchParams(location.search).get('booth') === '1';
-if (booth) element('brandName').textContent = 'Booth relay';
-let crew = readCrew(), persistent = !booth;
-if (persistent) try {
-  crew = readCrew(localStorage.getItem(storeKey));
-} catch {
-  persistent = false;
+const pass = boardingPass();
+const normalIntro = element('invitation').innerHTML;
+let crew, persistent, loadedHash, received;
+
+// A link always starts its own branch. Never read or replace the recipient's
+// personal station. Ignore incoming tickets entirely on a shared cabinet.
+function loadStation() {
+  loadedHash = location.hash;
+  received = booth ? undefined : readTicket(loadedHash);
+  crew = readCrew();
+  persistent = !booth && received === undefined;
+  if (received) crew.gifts = [...received];
+  if (persistent) try {
+    crew = readCrew(localStorage.getItem(storeKey));
+  } catch {
+    persistent = false;
+  }
+  element('brandName').textContent = booth ? 'Booth relay' : received === undefined ? 'Relay arcade' : 'Guest relay';
 }
 let run = null, paused = false, startHeld = false, space = false, ptr = null, now = 0, ticks = 0, view = 'deck';
 const clips = clipViewer();
@@ -75,6 +89,7 @@ element('sound').onclick = () => {
 
 function setView(next) {
   view = next;
+  if (view !== 'landed') element('boardingStub').hidden = true;
   document.body.dataset.view = view;
   element('deck').hidden = element('handoff').hidden = view !== 'deck';
   element('hud').hidden = element('pause').hidden = view !== 'play';
@@ -86,6 +101,15 @@ const wings = () => crew.gifts.filter(Boolean).length;
 const countText = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
 
 function checkDeck() {
+  if (loadedHash !== location.hash && (!crew || !booth && (received !== undefined || readTicket(location.hash) !== undefined))) loadStation();
+  element('invitation').innerHTML = normalIntro;
+  if (received !== undefined && !crew.rounds) {
+    element('invitation').replaceChildren(
+      received ? 'You got ' + countText(wings(), 'striped wing') + '!' : 'This pass is incomplete.',
+      document.createElement('br'),
+      received ? 'Catch one for 60 extra points.' : 'Try a fresh flight instead.'
+    );
+  }
   element('badge').textContent = crew.rounds ? 'Pilot ' + (crew.rounds + 1) + ' · ' + countText(crew.saves, 'assist') + ' so far' : 'First flight';
   element('message').textContent = wings() ? countText(wings(), 'wing') + '  ·  See a pass ↗' : 'See a pass ↗';
   if (!persistent && !booth) element('badge').textContent += ' · this tab only';
@@ -100,7 +124,7 @@ function marks(id, marks, incoming) {
 }
 
 function takeOff() {
-  if (run || !element('brief').hidden || !element('replay').hidden) return;
+  if (run || !element('brief').hidden || !element('replay').hidden || !element('ticket').hidden) return;
   lastFlight = null;
   cancelReturn();
   space = false;
@@ -129,9 +153,10 @@ function land() {
   }
   element('roundLabel').textContent = 'Pilot ' + crew.rounds + '  /  ' + run.marks.filter(m => m.kind === 'ring').length + ' of 12 direct hits';
   element('points').textContent = run.score + ' points';
-  element('impact').textContent = run.saves ? run.solo + ' solo + ' + (run.score - run.solo) + ' from pilot ' + (crew.rounds - 1) + '. Same flight, replayed without their wings.' : run.score === 1200 ? 'A perfect solo flight. Every ring, dead on.' : run.score === 0 ? 'Try aiming the white nose through the gold ring.' : run.incoming.some(Boolean) ? 'All your points came from direct hits.' : 'You set the course for the next pilot.';
+  const source = received && crew.rounds === 1 ? 'the shared pass' : 'pilot ' + (crew.rounds - 1);
+  element('impact').textContent = run.saves ? run.solo + ' solo + ' + (run.score - run.solo) + ' from ' + source + '. Replay to see the difference.' : run.score === 1200 ? 'A perfect solo flight. Every ring, dead on.' : run.score === 0 ? 'Try aiming the white nose through the gold ring.' : run.incoming.some(Boolean) ? 'All your points came from direct hits.' : 'You set the course for the next pilot.';
   marks('receipts', run.marks, []);
-  element('handover').textContent = wings() ? 'You left ' + countText(wings(), 'striped wing') + ' where you missed. Pass the controls to someone else.' : 'Clean sweep. The next pilot flies without extra wings.';
+  element('handover').textContent = wings() ? 'You left ' + countText(wings(), 'striped wing') + ' where you missed. Hand over the controls or send a pass.' : 'Clean sweep. The next pilot flies without extra wings.';
   element('record').textContent = 'Station best ' + crew.best + '   /   ' + countText(crew.rounds, 'flight') + '   /   ' + countText(crew.saves, 'assist') + (persistent || booth ? '' : '  ·  this tab only');
   element('announcer').textContent = element('points').textContent + '. ' + element('impact').textContent + ' ' + element('handover').textContent;
   lastFlight = run.saves ? run : null;
@@ -140,6 +165,7 @@ function land() {
   space = false;
   ptr = null;
   setView('landed');
+  pass.prepare(crew.gifts);
   scheduleReturn();
 }
 
@@ -152,6 +178,7 @@ function returnToRunway() {
   cancelReturn();
   // A paused pilot never landed. Drop the unfinished flight without spending anyone's wings.
   if (!element('replay').hidden) clips.stop();
+  pass.hide();
   element('brief').hidden = element('replay').hidden = true;
   for (const item of element('stage').children) item.inert = false;
   document.activeElement?.blur();
@@ -164,7 +191,7 @@ function returnToRunway() {
 
 function scheduleReturn() {
   cancelReturn();
-  const sheet = !element('brief').hidden ? element('brief') : !element('replay').hidden ? element('replay') : null;
+  const sheet = element('stage').querySelector('.sheet:not([hidden])');
   if (!sheet) {
     if (view === 'landed') reminder = setTimeout(returnToRunway, 45000);
     return;
@@ -211,6 +238,22 @@ element('message').onclick = () => showClip(null);
 element('review').onclick = () => showClip(lastFlight);
 element('done').onclick = closeClip;
 
+element('sendWings').onclick = element('boardingStub').onclick = () => {
+  if (view !== 'landed' || !wings()) return;
+  for (const item of element('stage').children) if (item !== element('ticket')) item.inert = true;
+  pass.open();
+  scheduleReturn();
+};
+
+function closeTicket() {
+  pass.hide();
+  for (const item of element('stage').children) item.inert = false;
+  pass.focus();
+  scheduleReturn();
+}
+
+element('closePass').onclick = closeTicket;
+
 function openGuide() {
   if (!element('brief').hidden) return;
   focusFrom = document.activeElement;
@@ -242,6 +285,14 @@ element('back').onclick = resume;
 
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!element('ticket').hidden) {
+    if (e.code === 'Escape' || e.code === 'Tab') {
+      e.preventDefault();
+      if (e.code === 'Escape') closeTicket();
+      else pass.trap(e);
+    }
+    return;
+  }
   if (!element('replay').hidden) {
     if (e.code === 'Escape') {
       e.preventDefault();
@@ -270,6 +321,7 @@ window.addEventListener('keydown', e => {
   if (run && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return;
   e.preventDefault();
   if (e.repeat || startHeld) return;
+  if (run && !catchUp()) return;
   if (!run) {
     takeOff();
     startHeld = true;
@@ -278,6 +330,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') {
+    if (space) catchUp();
     space = false;
     startHeld = false;
   }
@@ -285,12 +338,16 @@ window.addEventListener('keyup', e => {
 element('stage').addEventListener('pointerdown', e => {
   if (e.target.closest('button') || e.button !== 0 || !run || paused || ptr !== null) return;
   e.preventDefault();
+  if (!catchUp()) return;
   ptr = e.pointerId;
   element('stage').setPointerCapture(ptr);
 });
 for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   element('stage').addEventListener(event, e => {
-    if (ptr === e.pointerId) ptr = null;
+    if (ptr === e.pointerId) {
+      catchUp();
+      ptr = null;
+    }
   });
 }
 
@@ -306,32 +363,41 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) focusLost();
 });
 
-function loop(ms) {
-  const dt = Math.max(0, ms - now);
+// Settle the previous button state *before* a press or release. Otherwise
+// the most recent event changes every tick since the last drawing frame.
+// A RAF timestamp can also predate the handler that just ran in this frame.
+function catchUp(ms = performance.now()) {
+  if (!run || paused) return false;
+  const dt = ms - now;
+  if (dt <= 0) return true;
+  if (dt > 500) {
+    openGuide();
+    return false;
+  }
   now = ms;
-  if (!paused && run) {
-    if (dt > 500) {
-      openGuide();
-    } else {
-      ticks += dt * HZ / 1000;
-      const held = space || ptr !== null;
-      while (ticks >= 1 && run) {
-        ticks -= 1;
-        const mark = advance(run, held);
-        if (mark) {
-          tickSound(mark.kind);
-          marks('progress', run.marks, run.incoming);
-          element('score').textContent = String(run.score);
-        }
-        if (run.tick >= ROUND) land();
-      }
-      if (run) {
-        if (enabled) fan.frequency.setTargetAtTime(held ? 480 : 210, context.currentTime, .18);
-        const sec = Math.ceil((ROUND - run.tick) / HZ) + 's';
-        if (element('clock').textContent !== sec) element('clock').textContent = sec;
-        if (run.tick > HZ * 3) element('tip').hidden = true;
-      }
+  ticks += dt * HZ / 1000;
+  const held = space || ptr !== null;
+  // Tolerate 1/100,000 of one tick (~83 ns) at exact tick boundaries.
+  // Carry the signed remainder so rounding cannot accumulate extra time.
+  while (ticks + 1e-5 >= 1 && run) {
+    ticks -= 1;
+    const mark = advance(run, held);
+    if (mark) {
+      tickSound(mark.kind);
+      marks('progress', run.marks, run.incoming);
+      element('score').textContent = String(run.score);
     }
+    if (run.tick >= ROUND) land();
+  }
+  return !!run;
+}
+
+function loop(ms) {
+  if (catchUp(ms)) {
+    if (enabled) fan.frequency.setTargetAtTime(space || ptr !== null ? 480 : 210, context.currentTime, .18);
+    const sec = Math.ceil((ROUND - run.tick) / HZ) + 's';
+    if (element('clock').textContent !== sec) element('clock').textContent = sec;
+    if (run.tick > HZ * 3) element('tip').hidden = true;
   }
   if (!paused && (run || ms - lastDisplay >= 1000 / 30 - .5)) {
     idleTime = ms / 1000;
@@ -341,6 +407,10 @@ function loop(ms) {
   requestAnimationFrame(loop);
 }
 
+// Pasting a link into an already open tab cannot interrupt an active flight.
+window.addEventListener('hashchange', () => {
+  if (view === 'deck') checkDeck();
+});
 checkDeck();
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator && document.body.hasAttribute('data-offline')) {

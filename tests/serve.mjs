@@ -1,3 +1,4 @@
+import {makeEncoder} from '../workshop/qr.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
@@ -12,7 +13,8 @@ const types = {
   '.txt': 'text/plain'
 };
 
-export function serve(port = 0, production = false) {
+export async function serve(port = 0, production = false) {
+  const encoder = production ? null : await makeEncoder();
   const app = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     const p = u.pathname === '/' ? '/index.html' : u.pathname;
@@ -21,7 +23,7 @@ export function serve(port = 0, production = false) {
       return;
     }
     try {
-      const file = await readFile(new URL((production ? '../dist' : '..') + p, import.meta.url));
+      const file = encoder && p === '/src/qr.js' ? encoder : await readFile(new URL((production ? '../dist' : '..') + p, import.meta.url));
       res.writeHead(200, {
         'Content-Type': types[extname(p)] || 'application/octet-stream',
         'Cache-Control': 'no-store'

@@ -26,7 +26,7 @@ const policy = [
   "default-src 'none'", "base-uri 'none'", "form-action 'none'",
   'img-src data:', 'font-src data:', 'style-src ' + hash(css), 'script-src ' + hash(js)
 ].join('; ');
-const files = ['LICENSE', 'public/fonts/Barlow-OFL.txt', 'public/fonts/Jakarta-OFL.txt'];
+const files = ['LICENSE', 'node_modules/uqr/LICENSE', 'public/fonts/Barlow-OFL.txt', 'public/fonts/Jakarta-OFL.txt'];
 const legal = (await Promise.all(files.map(source))).join('\n\n');
 if (legal.includes('-->') || /<\/style/i.test(css) || /<\/script/i.test(js)) throw Error('Unsafe inline asset');
 

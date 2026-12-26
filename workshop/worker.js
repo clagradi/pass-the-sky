@@ -16,7 +16,9 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // A handoff fragment belongs to the game. It is the same offline shell.
   url.search = '';
+  url.hash = '';
   if (url.href === self.registration.scope) url.pathname += 'index.html';
   if (!known.has(url.href)) return;
   event.respondWith(caches.open(version).then(cache => cache.match(url.href)).then(found => found || fetch(event.request)));

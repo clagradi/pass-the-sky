@@ -22,7 +22,9 @@ w, h = A4
 x = 29
 r = w - x
 full = r - x
-url = 'https://clagradi.github.io/pass-the-sky/'
+url = (folder / 'starter-url.txt').read_text(encoding='ascii').strip()
+if not url.startswith('https://clagradi.github.io/pass-the-sky/#w1='):
+    raise ValueError('Expected an official Pass the Sky practice link')
 for face, name, weight in [('Flight', 'flight', None), ('Text', 'deck', 540), ('Bold', 'deck', 800)]:
     font = Source(root / f'public/fonts/{name}.woff2', recalcTimestamp=False)
     if weight:
@@ -103,9 +105,9 @@ for i, (name, title, first, second) in enumerate([
 rule(664, size=2)
 label(x, 708, 'PASS THE CONTROLS.', 33, 'Flight')
 label(x, 736, 'Your wings last one flight. Stay to see who catches them.', 13, 'Bold', limit=full-115)
-label(x, 773, 'Scan to start a separate game on your own phone.', 11.5, 'Text', blue)
-label(x, 793, 'clagradi.github.io/pass-the-sky/', 11.5, 'Bold', blue)
-pdf.linkURL(url, (x, h-797, x+210, h-777), relative=0, thickness=0)
+label(x, 773, 'Scan for 6 practice wings from a simulated flight.', 11.5, 'Text', blue, limit=full-115)
+label(x, 793, url.removeprefix('https://'), 11.5, 'Bold', blue, limit=full-115)
+pdf.linkURL(url, (x, h-797, x+280, h-777), relative=0, thickness=0)
 code(r+2, 685, 117)
 pdf.showPage()
 
@@ -113,7 +115,7 @@ pdf.showPage()
 box(x, 30, 8, 63, red)
 label(x+21, 44, 'PASS THE SKY     /     CREW SHEET', 11, 'Bold', blue)
 label(x+18, 92, 'RUN THE RELAY', 53, 'Flight')
-label(r, 89, 'OFFLINE  /  1.1', 12, 'Bold', blue, 'right')
+label(r, 89, 'OFFLINE  /  1.2', 12, 'Bold', blue, 'right')
 rule(111, size=2)
 label(x, 149, '01    SET UP ONE STATION', 28, 'Flight')
 for j, line in enumerate([
@@ -138,8 +140,8 @@ for j, (points, first, second) in enumerate([
 label(x, 436, '03    OPEN THE LINE', 28, 'Flight')
 for j, line in enumerate([
     'Reload once to clear both test flights. The screen should read First flight.',
-    'After each landing, pass the same controls to the next visitor. A phone scan',
-    'starts a separate relay. To explain a handoff, tap See a pass on the runway.'
+    'Pass the controls after landing. A phone can scan the score for live wings',
+    'or the sign for practice. First phone visit needs a connection. The booth does not.'
 ]):
     label(x, 462+j*19, line, 12.5, limit=full)
 label(x, 548, '04    IF SOMEONE WALKS AWAY', 28, 'Flight')
@@ -152,7 +154,7 @@ for j, line in enumerate([
 rule(645, size=1.5)
 label(x, 676, 'DID VISITORS HELP EACH OTHER?', 24, 'Flight')
 label(x, 701, 'After a fresh start, copy these totals from the flight log. Count openings caught,', 11.8, limit=full)
-label(x, 718, 'not people. A pilot can catch more than one. Keep names off the sheet.', 11.8, limit=full)
+label(x, 718, 'since a pilot can catch more than one. Keep names off the sheet.', 11.8, limit=full)
 for j, word in enumerate(['MINUTES OPEN', 'FLIGHTS', 'ASSISTS', 'STATION BEST']):
     left = x+(full+16)*j/4
     rule(774, left, left+(full+16)/4-16, blue, 1)

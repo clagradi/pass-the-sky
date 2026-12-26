@@ -1,12 +1,13 @@
+import {makeEncoder} from '../workshop/qr.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 
-const files = ['index.html', 'public/mark.svg', 'public/fonts/Barlow-OFL.txt', 'public/fonts/Jakarta-OFL.txt', 'public/fonts/deck.woff2', 'public/fonts/flight.woff2', 'src/art.js', 'src/course.js', 'src/flight.js', 'src/scene.js', 'src/clip.js', 'src/main.css', 'src/main.js', 'LICENSE'];
+const files = ['index.html', 'public/mark.svg', 'public/fonts/Barlow-OFL.txt', 'public/fonts/Jakarta-OFL.txt', 'public/fonts/deck.woff2', 'public/fonts/flight.woff2', 'src/art.js', 'src/course.js', 'src/flight.js', 'src/scene.js', 'src/clip.js', 'src/qr.js', 'src/boarding.js', 'src/ticket.js', 'src/main.css', 'src/main.js', 'LICENSE'];
 const hash = createHash('sha256');
 let bytes = 0;
 for (const file of files) {
-  let data = await readFile(file);
+  let data = file === 'src/qr.js' ? Buffer.from(await makeEncoder()) : await readFile(file);
   if (file === 'index.html') data = Buffer.from(data.toString().replace('<body ', '<body data-offline '));
   hash.update(file);
   hash.update(data);

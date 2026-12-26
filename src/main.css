@@ -779,3 +779,333 @@ kbd {
     padding: 3px 0
   }
 }
+
+/* A score can be handed to the next visitor immediately. A separate paper
+   stub lets a second queue pick up just the wings on their own screens. */
+#landActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.8vw, 36px);
+  flex-wrap: wrap;
+  row-gap: 9px
+}
+
+#sendWings, #closePass {
+  padding: .5em 0;
+  gap: .45em;
+  font-size: clamp(13px, min(2vw, 2.6dvh), 20px);
+  font-weight: 800
+}
+
+#sendWings svg {
+  color: var(--foam);
+  width: 1.25em
+}
+
+#boardingStub {
+  display: none;
+  position: absolute;
+  right: var(--edge);
+  bottom: 5.2dvh;
+  gap: 18px;
+  max-width: 39vw;
+  padding: 8px 8px 8px 22px;
+  text-align: left;
+  border-radius: 12px;
+  background: #fffbee;
+  color: var(--sea);
+  border-left: 9px solid var(--sun);
+  box-shadow: 0 7px 0 #092e4880, 0 14px 28px #072c5559
+}
+
+#boardingStub > span {
+  display: grid;
+  gap: 7px;
+  font-size: clamp(13px, 1vw, 19px);
+  letter-spacing: -.025em;
+  max-width: 12em
+}
+
+#boardingStub b {
+  font: italic 800 clamp(28px, 2.35vw, 48px)/.93 Flight, Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.01em
+}
+
+#shortQR {
+  width: 135px;
+  height: 135px;
+  image-rendering: pixelated
+}
+
+@media (min-width: 970px) and (min-height: 570px) and (min-aspect-ratio: 11/10) {
+  [data-view=landed] #boardingStub {
+    display: flex
+  }
+  #sendWings {
+    display: none
+  }
+}
+
+@media (min-width: 1640px) and (min-height: 920px) {
+  #shortQR {
+    width: 180px;
+    height: 180px
+  }
+}
+
+#ticket {
+  touch-action: pan-y
+}
+
+#ticket > div {
+  padding: 0;
+  width: min(94vw, 760px);
+  max-width: 100%;
+  border: none;
+  background: none;
+  margin: auto;
+  text-align: center
+}
+
+.paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-radius: 17px;
+  overflow: hidden;
+  color: var(--sea);
+  text-align: left;
+  background: #fffbee;
+  box-shadow: 0 9px 0 #031e3280
+}
+
+.ticketBody, .ticketEnd {
+  padding: clamp(18px, 3.2vw, 38px)
+}
+
+.ticketBody {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  gap: 17px;
+  background: #fffbee;
+  border-top: 12px solid var(--sun)
+}
+
+.airline {
+  display: flex;
+  gap: .55em;
+  align-items: center;
+  font-weight: 800;
+  letter-spacing: -.04em
+}
+
+.airline svg {
+  width: 2em
+}
+
+#ticketTitle {
+  margin: 0;
+  color: var(--sea);
+  font-size: clamp(39px, 6.2vw, 66px);
+  line-height: .96
+}
+
+#flightPath {
+  width: 100%;
+  height: auto;
+  max-width: 360px
+}
+
+.ticketEnd {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 15px;
+  background: #fff;
+  border-left: 2px dashed #85a5ac;
+  padding: 20px
+}
+
+.ticketEnd small {
+  font-size: 15px;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800
+}
+
+#bigQR {
+  max-width: 100%;
+  width: 225px;
+  image-rendering: pixelated
+}
+
+#ticket .startrow {
+  margin: 29px auto 16px;
+  justify-content: center;
+  gap: 2em
+}
+
+#passLink {
+  width: min(100%, 495px);
+  background: #fff;
+  border: 0;
+  font: inherit;
+  color: #092d47;
+  padding: .4em;
+  margin-top: 12px;
+  border-radius: 4px;
+  -webkit-user-select: text;
+  user-select: text
+}
+
+#passLink:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px
+}
+
+#copyNote, #ticket .station-idle {
+  color: #fff;
+  text-shadow: 0 1px 5px #00243e
+}
+
+@media (max-width: 699px), (max-height: 550px) {
+  .ticketBody {
+    padding: 18px;
+    gap: 9px
+  }
+  .ticketEnd {
+    padding: 10px;
+    gap: 0
+  }
+  #bigQR {
+    width: 180px
+  }
+  #ticket .startrow {
+    margin: 21px auto 11px
+  }
+}
+
+@media (max-width: 530px) and (orientation: portrait) {
+  #ticket > div {
+    width: min(100%, 364px)
+  }
+  .paper {
+    grid-template-columns: minmax(0, 1fr)
+  }
+  .ticketEnd {
+    border-left: none;
+    border-top: 2px dashed #85a5ac
+  }
+  #flightPath {
+    max-width: 250px
+  }
+  .ticketBody {
+    border-width: 8px
+  }
+  #ticketTitle {
+    font-size: clamp(34px, 10.5vw, 48px)
+  }
+  #ticket .startrow {
+    gap: 22px
+  }
+}
+
+@media (max-height: 635px) {
+  #ticket {
+    padding: 11px
+  }
+  #ticketTitle {
+    font-size: clamp(24px, 6.2vw, 35px)
+  }
+  .ticketBody {
+    padding: 14px;
+    gap: 8px;
+    border-width: 7px
+  }
+  #flightPath {
+    max-width: 207px
+  }
+  #ticket .station-idle {
+    margin-top: 6px
+  }
+  .ticketEnd small, #copyNote {
+    font-size: 12px
+  }
+  #ticket .launch, #closePass, #sendWings {
+    font-size: 14px
+  }
+  #ticket .startrow {
+    margin: 16px auto 9px
+  }
+  #bigQR {
+    width: 135px
+  }
+}
+
+@media (max-height: 360px) {
+  #ticket .airline {
+    display: none
+  }
+  #ticket .ticketEnd {
+    padding: 6px
+  }
+  #ticket .ticketBody {
+    padding: 8px 14px
+  }
+  #ticket .startrow {
+    margin: 12px auto 8px
+  }
+}
+
+@media (max-height: 630px) and (orientation: portrait) {
+  #landed {
+    padding-top: 37px
+  }
+  #landed #impact, #landed #record, #landed #handover {
+    margin-block: 1.7dvh
+  }
+  #landed #points {
+    font-size: min(15vw, 11dvh)
+  }
+  #landed #impact {
+    font-size: min(4.9vw, 3.8dvh)
+  }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  #landed {
+    top: 54%
+  }
+  #record, #handover {
+    margin-block: 1.65dvh
+  }
+  #receipts, #landed #impact {
+    margin-top: 1.6dvh
+  }
+  #landed #impact {
+    margin-bottom: 1.6dvh
+  }
+}
+
+@media (max-width: 500px) and (orientation: landscape) {
+  #flightPath {
+    display: none
+  }
+  #bigQR {
+    width: 110px
+  }
+}
+
+@media (max-width: 355px) {
+  #landActions {
+    gap: 12px
+  }
+  #landActions .launch {
+    gap: 1em;
+    padding-inline: .86em
+  }
+  #sendWings {
+    font-size: 13px
+  }
+}

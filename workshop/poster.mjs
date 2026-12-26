@@ -1,10 +1,13 @@
 // Render the counter sign with the same paint functions as the actual game.
+import {paperPilot} from './paper.mjs';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {serve} from '../tests/serve.mjs';
 
 const out = new URL('../test-results/booth/art/', import.meta.url);
 await mkdir(out, {recursive: true});
+const {url} = await paperPilot();
+await writeFile(new URL('../starter-url.txt', out), url + '\n');
 const local = await serve();
 const browser = await chromium.launch();
 try {

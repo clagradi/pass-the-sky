@@ -1,17 +1,17 @@
 {
-  "checkedAt": "2026-12-26T01:29:01.353Z",
+  "checkedAt": "2026-12-26T05:54:08.331Z",
   "engine": "Chromium 161.0.8219.4",
-  "source": "2d9f588dff24ab65a670f77359a5ceb6187dbcebd6657f46ca83b7dea248bad9",
+  "source": "ff4ee3f561b506160f06d63dfe9496e7bd87abe5a6851275abf9bb552a1fddfc",
   "flights": [
     {
       "points": "0 POINTS",
-      "seconds": 24.54,
+      "seconds": 24.48,
       "assists": [],
       "total": "Station best 0 / 1 flight / 0 assists"
     },
     {
       "points": "180 POINTS",
-      "seconds": 24.51,
+      "seconds": 24.44,
       "assists": [
         4,
         8,

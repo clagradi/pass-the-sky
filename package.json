@@ -1,6 +1,6 @@
 {
   "name": "pass-the-sky",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "A one-button flying arcade where each miss helps the next person in line.",
   "type": "module",
@@ -9,6 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/play.mjs",
     "build": "node tests/build.mjs",
+    "test:clock": "node tests/clock.mjs",
+    "test:tickets": "npm run build:booth && node tests/tickets.mjs",
     "test:offline": "npm run build && node tests/offline.mjs",
     "build:booth": "node workshop/pack.mjs",
     "test:booth": "npm run build:booth && node tests/booth.mjs"
@@ -22,6 +24,9 @@
     "@fontsource-variable/plus-jakarta-sans": "6.0.0",
     "@fontsource/barlow-condensed": "6.0.0",
     "esbuild": "0.28.2",
-    "playwright": "1.66.1"
+    "jsqr": "1.4.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "uqr": "0.1.3"
   }
 }
